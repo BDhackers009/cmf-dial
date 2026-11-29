@@ -259,6 +259,18 @@ CI builds both ABIs with the NDK (`aarch64-linux-android24-clang++`,
 
 ---
 
+### 6.2 Android 11 compatibility
+
+The only hard Android-13 dependency in the app was `registerReceiver(..., Context.RECEIVER_EXPORTED)`
+(API 33). It is now guarded: API 33+ uses the flag overload, API 30–32 uses the four-argument overload.
+`minSdk` moved from 33 to 30, and the receiver registration is the only runtime change.
+
+The hook and daemon already target API 24 and contain no Android-13-only calls. What is *not* proven on
+Android 11 is Samsung's older Bluetooth stack: the class/method names may differ, `mNativeInterface` /
+`sendVolumeChanged` may be absent, and the system volume may not use the 0–150 fine scale. If the scale
+is 0–15, the detector still emits one gesture per change but the endpoint thresholds (143/7) and the
+10-unit step no longer apply. Those constants should be derived per device before claiming support.
+
 ## 7. Open work
 
 - **Logcat is unauthenticated.** Any app with log access can forge `CMFRotate`/`CMFMediaKey` lines.

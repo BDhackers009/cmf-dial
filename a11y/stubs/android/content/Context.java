@@ -9,6 +9,7 @@ public class Context {
   public android.content.pm.PackageManager getPackageManager() { return null; }
   public Intent registerReceiver(BroadcastReceiver r, IntentFilter f) { return null; }
   public Intent registerReceiver(BroadcastReceiver r, IntentFilter f, int flags) { return null; }
+  public Intent registerReceiver(BroadcastReceiver r, IntentFilter f, String permission, android.os.Handler h) { return null; }
   public Intent registerReceiver(BroadcastReceiver r, IntentFilter f, String permission, android.os.Handler h, int flags) { return null; }
   public void unregisterReceiver(BroadcastReceiver r) {}
   public void sendBroadcast(Intent i) {}

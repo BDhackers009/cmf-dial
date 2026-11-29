@@ -1,5 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.cmf.scroll" android:versionCode="100" android:versionName="1.0">
-  <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="35" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.cmf.scroll" android:versionCode="120" android:versionName="1.2">
+  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
   <permission android:name="com.cmf.scroll.permission.TRIGGER"
       android:protectionLevel="signature" />
   <uses-permission android:name="com.cmf.scroll.permission.TRIGGER" />

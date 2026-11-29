@@ -82,7 +82,12 @@ public class ScrollService extends AccessibilityService {
         f.addAction("com.cmf.scroll.DOWN");
         f.addAction("com.cmf.scroll.ACTION");
         f.addAction("com.cmf.scroll.LEARN");
-        registerReceiver(receiver, f, TRIGGER_PERMISSION, null, Context.RECEIVER_EXPORTED);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(receiver, f, TRIGGER_PERMISSION, null, Context.RECEIVER_EXPORTED);
+        } else {
+            // API 30-32 have no receiver flags; the four-argument overload is equivalent.
+            registerReceiver(receiver, f, TRIGGER_PERMISSION, null);
+        }
 
         polling = true;
         poller = new Thread(new Runnable() {

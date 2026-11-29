@@ -58,7 +58,7 @@ Every mapping is editable. Available actions include scrolling, tapping, double-
 
 ## Requirements
 
-- **Android 13+** (API 33); built with target API 35 and tested on Android 15.
+- **Android 11+** (API 30); built with target API 35 and verified on Android 15. The app installs on Android 11–12, but the Bluetooth hook and daemon behaviour there is best-effort until tested.
 - **Samsung Galaxy A34** is the tested device. Other phones and ROMs may need adaptation.
 - **Root** through KernelSU or Magisk.
 - **LSPosed** installed and active.
@@ -73,7 +73,7 @@ This project depends on Samsung's Bluetooth/AVRCP implementation. It is not a ge
 
 **You need**
 
-- An Android 13+ phone with root (KernelSU or Magisk) and LSPosed active.
+- An Android 11+ phone with root (KernelSU or Magisk) and LSPosed active.
 - The CMF Buds Pro 2 with the smart-dial case, paired to the phone.
 - All three downloads from the [latest release](https://github.com/BDhackers009/cmf-dial/releases/latest): `cmfscroll.apk`, `dialhook.apk` and `cmf-dial-daemon.zip`.
 
@@ -219,7 +219,7 @@ Because gestures are performed through accessibility, behavior can vary with an 
 - **Endpoints at 0/150.** The buds stop reporting at either end of their volume range. The hook re-clamps after each detent so rotation can continue in the same direction.
 - **Fast input can be coalesced.** Roughly **2–5% of very fast detents** may be merged by the buds firmware and never reach Android.
 - **No hold-to-2×.** The case firmware does not expose the press/release timing needed to support it.
-- **One tested device.** Samsung Galaxy A34 / Android 15 is the verified environment; other ROMs and devices are not guaranteed.
+- **One verified device.** Samsung Galaxy A34 / Android 15. Android 11–12 now installs and may work, but the hook's volume scale and Samsung's older Bluetooth classes are untested; other ROMs are not guaranteed.
 
 ## Troubleshooting
 
