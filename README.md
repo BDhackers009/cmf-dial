@@ -7,7 +7,7 @@
 ![Android API 35](https://img.shields.io/badge/Android-API%2035-3DDC84?style=flat)
 ![LSPosed](https://img.shields.io/badge/Hook-LSPosed-1f6feb?style=flat)
 ![Java, no Kotlin](https://img.shields.io/badge/Java-no%20Kotlin-orange?style=flat)
-![License: private](https://img.shields.io/badge/License-private-lightgrey?style=flat)
+![License: source-available](https://img.shields.io/badge/License-source--available-lightgrey?style=flat)
 
 CMF Dial hooks Samsung's Bluetooth AVRCP absolute-volume path before the system treats a dial detent as a volume change. It turns rotation, single press and double press into configurable actions, then performs them through an Android accessibility service.
 
@@ -254,4 +254,4 @@ Redact serial numbers, account details and other personal information from logs 
 
 ## License
 
-**Private.** No public reuse license is granted. Do not redistribute or reuse this code without permission.
+**Source-available.** The repository is public so the app can be installed and inspected, but no reuse or redistribution license is granted. Ask before reusing the code.
