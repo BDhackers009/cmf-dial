@@ -35,11 +35,18 @@ jobs:
         run: |
           set -e
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK/platforms/android-35" ] || [ ! -d "$SDK/build-tools/35.0.0" ]; then
+            SDKMGR=$(find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -1 || true)
+            if [ -z "$SDKMGR" ]; then
+              echo "sdkmanager not found under $SDK" >&2
+              exit 1
+            fi
+            (yes || true) | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+            "$SDKMGR" --install "platforms;android-35" "build-tools;35.0.0"
+          fi
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "$SDK/build-tools/35.0.0" >> "$GITHUB_PATH"
           echo "ANDROID_JAR=$SDK/platforms/android-35/android.jar" >> "$GITHUB_ENV"
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
       - name: Restore signing keystore
         env:
