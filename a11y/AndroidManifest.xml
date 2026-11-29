@@ -1,0 +1,38 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.cmf.scroll" android:versionCode="100" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="35" />
+  <permission android:name="com.cmf.scroll.permission.TRIGGER"
+      android:protectionLevel="signature" />
+  <uses-permission android:name="com.cmf.scroll.permission.TRIGGER" />
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.LAUNCHER" />
+    </intent>
+    <intent>
+      <action android:name="android.media.action.STILL_IMAGE_CAMERA" />
+    </intent>
+    <intent>
+      <action android:name="android.media.action.IMAGE_CAPTURE" />
+    </intent>
+  </queries>
+  <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:hasCode="true" android:allowBackup="false">
+    <activity android:name=".MainActivity" android:exported="true" android:label="@string/app_name" android:theme="@android:style/Theme.Material.NoActionBar">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+    <activity android:name=".AppsActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
+    <activity android:name=".ActionPickerActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
+    <activity android:name=".AppPickerActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
+    <service android:name=".ScrollService"
+        android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+        android:exported="true">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data android:name="android.accessibilityservice"
+          android:resource="@xml/accessibility_service_config" />
+    </service>
+  </application>
+</manifest>

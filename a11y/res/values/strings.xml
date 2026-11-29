@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">CMF Dial</string>
+  <string name="desc">Performs reel scroll gestures from CMF Buds button presses.</string>
+</resources>

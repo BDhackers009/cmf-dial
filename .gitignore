@@ -1,0 +1,18 @@
+# Build output
+a11y/build/
+lsposed-module/dialhook/build/
+
+# Signing material (restored from GitHub secrets in CI)
+lsposed-module/dialhook/debug.keystore
+*.keystore
+*.jks
+
+# Editor and OS noise
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local device dumps
+*.log
+btsnoop_hci*

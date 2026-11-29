@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.cmf.dialhook">
+
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+
+    <application android:label="CMF Dial Hook" android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round" android:hasCode="true">
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription"
+            android:value="Drops the CMF Buds Pro 2 dial's Bluetooth absolute-volume change so it does not touch volume or show the volume panel." />
+        <meta-data android:name="xposedminversion" android:value="93" />
+    </application>
+</manifest>
