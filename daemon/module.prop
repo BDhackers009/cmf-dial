@@ -1,0 +1,6 @@
+id=cmf_media
+name=CMF Dial Daemon
+version=v22
+versionCode=22
+author=BDhackers009
+description=Routes CMF Buds Pro 2 dial events from the LSPosed hook to the CMF Dial accessibility service.

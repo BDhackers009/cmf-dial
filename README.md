@@ -13,7 +13,7 @@ CMF Dial hooks Samsung's Bluetooth AVRCP absolute-volume path before the system 
 
 The buds' volume is re-clamped after each detent, the system volume path and volume panel are blocked, and press/double-press media keys are quarantined. No firmware is flashed.
 
-Prebuilt APKs are attached to the repository's **Releases** page. The workflow in `.github/workflows/build.yml` builds, signs and publishes them.
+Prebuilt APKs and the daemon module are attached to the repository's **Releases** page. The workflow in `.github/workflows/build.yml` builds, signs and publishes all of them.
 
 **In-depth details:** the reverse-engineering, the system volume-path work, the missed-detent investigation and the hold-to-2× probe are written up in **[docs/engineering-notes.md](docs/engineering-notes.md)**.
 
@@ -75,7 +75,7 @@ This project depends on Samsung's Bluetooth/AVRCP implementation. It is not a ge
 
 - An Android 13+ phone with root (KernelSU or Magisk) and LSPosed active.
 - The CMF Buds Pro 2 with the smart-dial case, paired to the phone.
-- Both APKs from the [latest release](https://github.com/BDhackers009/cmf-dial/releases/latest).
+- All three downloads from the [latest release](https://github.com/BDhackers009/cmf-dial/releases/latest): `cmfscroll.apk`, `dialhook.apk` and `cmf-dial-daemon.zip`.
 
 ### 1. Install the app
 
@@ -91,7 +91,17 @@ This is what lets the app swipe, tap and press the shutter on your behalf. Witho
 
 Download **`dialhook.apk`** from the same release and install it. It has **no launcher icon** — it only appears inside LSPosed. That is normal.
 
-### 4. Enable the hook in LSPosed
+### 4. Install the daemon module
+
+Download **`cmf-dial-daemon.zip`**. This is the root bridge: it reads the hook's events, works out
+which app is in front and sends the gesture to the accessibility service.
+
+- **Magisk**: Modules → **Install from storage** → pick the zip.
+- **KernelSU**: Modules → **Install** → pick the zip.
+
+Do not unzip it. It adds no icon; it appears in the module list as **CMF Dial Daemon**.
+
+### 5. Enable the hook in LSPosed
 
 Open **LSPosed → Modules → CMF Dial Hook**, turn it on, then open its **scope** (the app list) and tick:
 
@@ -100,28 +110,29 @@ Open **LSPosed → Modules → CMF Dial Hook**, turn it on, then open its **scop
 
 Save the scope.
 
-### 5. Reboot
+### 6. Reboot
 
 The `system` scope is only loaded at boot. **A reboot is required** after enabling it; without the reboot the volume panel can still appear.
 
-### 6. Connect the buds and switch it on
+### 7. Connect the buds and switch it on
 
 Connect the buds, open **CMF Dial** and turn the switch on. The panel should show **BUDS CONNECTED**. If it still says *offline*, close and reopen the app — the panel only refreshes on resume.
 
-### 7. Choose what each gesture does
+### 8. Choose what each gesture does
 
 Tap an app row to set its four bindings: **rotate next**, **rotate previous**, **single press**, **double press**. Camera rows also get **shutter**, **flip** and **zoom**. Turn on **any-app mode** if you want the default mapping everywhere else.
 
-### 8. Try it
+### 9. Try it
 
 Open Instagram reels, turn the dial one notch, and check that the feed moves and no volume slider appears. Then try a single press and a double press.
 
 ### Updating
 
-1. Install the newer APK over the old one.
-2. Open LSPosed and confirm **CMF Dial Hook** still points at the installed version; if it shows a stale entry, disable and re-enable the module.
-3. If the update changed the system-side hook, **reboot**.
-4. If you reinstalled the app and the dial stopped working, re-enable the **CMF Dial** accessibility service.
+1. Install the newer app and hook APKs over the old ones.
+2. Install the newer `cmf-dial-daemon.zip` in Magisk/KernelSU over the old module.
+3. Open LSPosed and confirm **CMF Dial Hook** still points at the installed version; if it shows a stale entry, disable and re-enable the module.
+4. If the update changed the system-side hook, **reboot**.
+5. If you reinstalled the app and the dial stopped working, re-enable the **CMF Dial** accessibility service.
 
 ### If it does not work the first time
 
@@ -131,8 +142,10 @@ Open Instagram reels, turn the dial one notch, and check that the feed moves and
 | Volume slider still appears | The `system` scope is missing or you have not rebooted since enabling it. |
 | Hook is not in LSPosed | The module APK was installed but LSPosed has not refreshed. Reboot, then check again. |
 | Panel says BUDS OFFLINE | The daemon has not refreshed the panel. Close and reopen CMF Dial, and confirm the buds are connected. |
+| Nothing works and `/data/adb/cmf_media.log` is missing | The daemon module is not installed or did not start. Install the zip in Magisk/KernelSU and reboot; check the module list for **CMF Dial Daemon**. |
+| Daemon log shows `another instance is running` | A previous daemon still holds `/data/adb/cmf_media.pid`. Reboot, or kill the old process and let the module restart it. |
 
-The two APKs above are the in-repo components. An optional root daemon can route events to the app; it is not included in this repository and must be supplied separately if your setup uses it. If you want the full story of how the dial path was reverse-engineered and fixed, read [the engineering notes](docs/engineering-notes.md).
+All three components are built from this repository: the app under `a11y/`, the hook under `lsposed-module/`, and the daemon module under `daemon/`. If you want the full story of how the dial path was reverse-engineered and fixed, read [the engineering notes](docs/engineering-notes.md).
 
 ## Build from source
 
@@ -170,7 +183,7 @@ LSPosed hook: com.cmf.dialhook
   - system_server: block volume path/panel, quarantine media keys
         |
         v
-Optional external root daemon: event routing (not in this repo)
+Root daemon: cmf_media (Magisk/KernelSU module)
         |
         v
 CMF Dial accessibility service: com.cmf.scroll
@@ -183,7 +196,7 @@ Foreground app: scroll, media action or camera gesture
 |---|---|---|
 | App and accessibility service | [`a11y/`](a11y/) | Control panel, per-app mappings, gesture queue, camera controls and media actions. Package: `com.cmf.scroll`. |
 | LSPosed hook | [`lsposed-module/`](lsposed-module/) | Intercept AVRCP absolute volume, emit rotation events, suppress volume UI/path and quarantine press/double-press media keys. Package: `com.cmf.dialhook`. |
-| Optional root daemon | External | Route hook events to the app when used. Not distributed in this repository. |
+| Root daemon | [`daemon/`](daemon/) | Reads the hook's logcat events, resolves the foreground app, publishes `cmf.scroll.focus` and broadcasts the action to the app. Package: `cmf_media` Magisk/KernelSU module. |
 
 The hook converts changes in the buds' reported absolute volume into rotation events instead of passing those changes to Android's volume stack. The accessibility service resolves the foreground app, selects its mapping and performs the action.
 

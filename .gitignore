@@ -16,3 +16,6 @@ Thumbs.db
 # Local device dumps
 *.log
 btsnoop_hci*
+
+# Daemon module build output
+daemon/build/

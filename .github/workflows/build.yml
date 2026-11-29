@@ -80,6 +80,32 @@ jobs:
           apksigner verify --print-certs a11y/build/cmfscroll.apk
           apksigner verify --print-certs lsposed-module/dialhook/build/dialhook.apk
 
+      - name: Build daemon module
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          NDK_DIR=$(ls -d "$SDK"/ndk/* 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "$NDK_DIR" ]; then
+            SDKMGR=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -1)
+            "$SDKMGR" --install "ndk;27.2.12479018"
+            NDK_DIR="$SDK/ndk/27.2.12479018"
+          fi
+          TOOL="$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          SYSROOT="$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+          STAGE=daemon/build/zip
+          rm -rf daemon/build
+          mkdir -p "$STAGE/bin/arm64" "$STAGE/bin/arm"
+          "$TOOL/aarch64-linux-android24-clang++" -std=c++17 -O2 -pthread \
+            -o "$STAGE/bin/arm64/cmf_media_daemon" daemon/cmf_media_daemon_v22.cpp
+          "$TOOL/armv7a-linux-androideabi24-clang++" -std=c++17 -O2 -pthread \
+            -o "$STAGE/bin/arm/cmf_media_daemon" daemon/cmf_media_daemon_v22.cpp
+          cp "$SYSROOT/usr/lib/aarch64-linux-android/libc++_shared.so" "$STAGE/bin/arm64/"
+          cp "$SYSROOT/usr/lib/arm-linux-androideabi/libc++_shared.so" "$STAGE/bin/arm/"
+          cp daemon/module.prop daemon/service.sh "$STAGE/"
+          chmod 755 "$STAGE/service.sh" "$STAGE/bin/arm64/cmf_media_daemon" "$STAGE/bin/arm/cmf_media_daemon"
+          (cd "$STAGE" && zip -r ../cmf-dial-daemon.zip .)
+          unzip -l daemon/build/cmf-dial-daemon.zip
+
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -87,6 +113,7 @@ jobs:
           path: |
             a11y/build/cmfscroll.apk
             lsposed-module/dialhook/build/dialhook.apk
+            daemon/build/cmf-dial-daemon.zip
           if-no-files-found: error
 
       - name: Publish release
@@ -106,10 +133,12 @@ jobs:
           case "$TAG" in v*) ;; *) TAG="v$TAG" ;; esac
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" \
-              a11y/build/cmfscroll.apk lsposed-module/dialhook/build/dialhook.apk --clobber
+              a11y/build/cmfscroll.apk lsposed-module/dialhook/build/dialhook.apk \
+              daemon/build/cmf-dial-daemon.zip --clobber
           else
             gh release create "$TAG" \
               --title "CMF Dial $TAG" \
-              --notes "Accessibility app and LSPosed module. Enable the accessibility service, then install the hook and scope it to com.android.bluetooth and system (system scope needs a reboot)." \
-              a11y/build/cmfscroll.apk lsposed-module/dialhook/build/dialhook.apk
+              --notes "Install the app and the LSPosed hook, flash the daemon module in Magisk/KernelSU, enable the accessibility service, scope the hook to com.android.bluetooth and system, then reboot. The system scope needs the reboot." \
+              a11y/build/cmfscroll.apk lsposed-module/dialhook/build/dialhook.apk \
+              daemon/build/cmf-dial-daemon.zip
           fi

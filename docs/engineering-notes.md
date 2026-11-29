@@ -231,9 +231,31 @@ current firmware.
 | `a11y/src/com/cmf/scroll/ZoomPolicy.java` | Pinch geometry |
 | `a11y/src/com/cmf/scroll/ForegroundPackagePolicy.java` | Transient-window filtering |
 | `a11y/src/com/cmf/scroll/ScopeConfig.java` | Per-app bindings on disk |
+| `daemon/cmf_media_daemon_v22.cpp` | Root bridge: logcat reader, dumpsys focus, config load, broadcasts, logcat child lifecycle |
+| `daemon/cmf_media_policy.h` | Pure parsing/policy helpers with host tests |
+| `daemon/module.prop`, `daemon/service.sh` | Magisk/KernelSU module that starts and supervises the daemon |
 
-The daemon is not part of this repository. It reads the `CMFRotate` / `CMFMediaKey` logcat tags,
-publishes `cmf.scroll.focus`, and broadcasts actions to the app.
+### 6.1 Why the daemon is a root module, not part of the hook
+
+The LSPosed hook runs *inside* `com.android.bluetooth` and `system_server`. It has no process of its
+own and no root. It cannot enumerate windows to learn the foreground app, cannot read another
+process's logcat at volume, and cannot send the app's signature-protected broadcast. Writing
+`cmf.scroll.focus` from there is also subject to SELinux. So the split is:
+
+```text
+hook  -> logcat (CMFRotate / CMFMediaKey)
+daemon (root) -> dumpsys focus + scope.tsv -> cmf.scroll.focus -> am broadcast
+app   -> accessibility gesture
+```
+
+The daemon is packaged as a Magisk/KernelSU module because a daemon has to start at boot as root.
+The zip contains `module.prop`, `service.sh`, and `bin/arm64|arm/cmf_media_daemon` plus
+`libc++_shared.so`, because the binary is dynamically linked against the NDK C++ runtime. `service.sh`
+picks the ABI from `uname -m`, exports `LD_LIBRARY_PATH`, rotates the log at 1 MB, restarts the
+daemon if it exits, and sets `cmf.scroll.enabled=0` while it is down so a dead daemon fails closed.
+
+CI builds both ABIs with the NDK (`aarch64-linux-android24-clang++`,
+`armv7a-linux-androideabi24-clang++`) and attaches `cmf-dial-daemon.zip` to every release.
 
 ---
 
