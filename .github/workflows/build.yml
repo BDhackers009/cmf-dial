@@ -101,6 +101,10 @@ jobs:
             -o "$STAGE/bin/arm/cmf_media_daemon" daemon/cmf_media_daemon_v22.cpp
           cp "$SYSROOT/usr/lib/aarch64-linux-android/libc++_shared.so" "$STAGE/bin/arm64/"
           cp "$SYSROOT/usr/lib/arm-linux-androideabi/libc++_shared.so" "$STAGE/bin/arm/"
+          # The sysroot runtime is unstripped and ~9 MB; strip both ABIs before packaging.
+          "$TOOL/llvm-strip" --strip-unneeded \
+            "$STAGE/bin/arm64/cmf_media_daemon" "$STAGE/bin/arm64/libc++_shared.so" \
+            "$STAGE/bin/arm/cmf_media_daemon" "$STAGE/bin/arm/libc++_shared.so"
           cp daemon/module.prop daemon/service.sh "$STAGE/"
           chmod 755 "$STAGE/service.sh" "$STAGE/bin/arm64/cmf_media_daemon" "$STAGE/bin/arm/cmf_media_daemon"
           (cd "$STAGE" && zip -r ../cmf-dial-daemon.zip .)
