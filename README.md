@@ -15,6 +15,8 @@ The buds' volume is re-clamped after each detent, the system volume path and vol
 
 Prebuilt APKs are attached to the repository's **Releases** page. The workflow in `.github/workflows/build.yml` builds, signs and publishes them.
 
+**In-depth details:** the reverse-engineering, the system volume-path work, the missed-detent investigation and the hold-to-2× probe are written up in **[docs/engineering-notes.md](docs/engineering-notes.md)**.
+
 ## Demo
 
 ![CMF Dial demo](docs/showcase/demo/preview.gif)
@@ -65,18 +67,72 @@ Every mapping is editable. Available actions include scrolling, tapping, double-
 
 This project depends on Samsung's Bluetooth/AVRCP implementation. It is not a generic Bluetooth dial driver.
 
-## Install
+## Install (step by step)
 
-1. **Install the app.** Use `a11y/build/cmfscroll.apk`, or download `cmfscroll.apk` from the latest release.
-2. **Enable the accessibility service.** Open CMF Dial, go to Android's accessibility settings and enable **CMF Dial**.
-3. **Install the hook.** Use `lsposed-module/dialhook/build/dialhook.apk`, or download `dialhook.apk` from the latest release.
-4. **Enable the LSPosed module.** In LSPosed, enable **CMF Dial Hook** and select both scopes:
-   - `com.android.bluetooth`
-   - `system` (System Framework / `system_server`)
-5. **Reboot.** A reboot is required after adding the `system` scope.
-6. **Configure and test.** Reconnect the buds, open CMF Dial, choose a per-app mapping or enable any-app mode, then rotate and press the case dial.
+> **Before you start:** this only works on a phone that is already rooted and has **LSPosed** running. Without LSPosed the hook cannot load, and the dial will keep changing the volume exactly as it does today.
 
-The two APKs above are the in-repo components. An optional root daemon can route events to the app; it is not included in this repository and must be supplied separately if your setup uses it.
+**You need**
+
+- An Android 13+ phone with root (KernelSU or Magisk) and LSPosed active.
+- The CMF Buds Pro 2 with the smart-dial case, paired to the phone.
+- Both APKs from the [latest release](https://github.com/BDhackers009/cmf-dial/releases/latest).
+
+### 1. Install the app
+
+Download **`cmfscroll.apk`** and open it. If Android asks, allow your browser or file manager to install unknown apps. Open **CMF Dial** once after it installs.
+
+### 2. Turn on the accessibility service
+
+Go to **Settings → Accessibility → Downloaded apps** (Samsung: **Installed apps**) **→ CMF Dial → On**, and accept the Android warning.
+
+This is what lets the app swipe, tap and press the shutter on your behalf. Without it the dial will move but nothing will happen.
+
+### 3. Install the hook
+
+Download **`dialhook.apk`** from the same release and install it. It has **no launcher icon** — it only appears inside LSPosed. That is normal.
+
+### 4. Enable the hook in LSPosed
+
+Open **LSPosed → Modules → CMF Dial Hook**, turn it on, then open its **scope** (the app list) and tick:
+
+- **`com.android.bluetooth`** (Bluetooth)
+- **`system`** (System Framework / `system_server`)
+
+Save the scope.
+
+### 5. Reboot
+
+The `system` scope is only loaded at boot. **A reboot is required** after enabling it; without the reboot the volume panel can still appear.
+
+### 6. Connect the buds and switch it on
+
+Connect the buds, open **CMF Dial** and turn the switch on. The panel should show **BUDS CONNECTED**. If it still says *offline*, close and reopen the app — the panel only refreshes on resume.
+
+### 7. Choose what each gesture does
+
+Tap an app row to set its four bindings: **rotate next**, **rotate previous**, **single press**, **double press**. Camera rows also get **shutter**, **flip** and **zoom**. Turn on **any-app mode** if you want the default mapping everywhere else.
+
+### 8. Try it
+
+Open Instagram reels, turn the dial one notch, and check that the feed moves and no volume slider appears. Then try a single press and a double press.
+
+### Updating
+
+1. Install the newer APK over the old one.
+2. Open LSPosed and confirm **CMF Dial Hook** still points at the installed version; if it shows a stale entry, disable and re-enable the module.
+3. If the update changed the system-side hook, **reboot**.
+4. If you reinstalled the app and the dial stopped working, re-enable the **CMF Dial** accessibility service.
+
+### If it does not work the first time
+
+| What you see | Do this |
+|---|---|
+| Dial does nothing | Accessibility service is off, or the app is toggled off. Re-enable both and reopen the target app. |
+| Volume slider still appears | The `system` scope is missing or you have not rebooted since enabling it. |
+| Hook is not in LSPosed | The module APK was installed but LSPosed has not refreshed. Reboot, then check again. |
+| Panel says BUDS OFFLINE | The daemon has not refreshed the panel. Close and reopen CMF Dial, and confirm the buds are connected. |
+
+The two APKs above are the in-repo components. An optional root daemon can route events to the app; it is not included in this repository and must be supplied separately if your setup uses it. If you want the full story of how the dial path was reverse-engineered and fixed, read [the engineering notes](docs/engineering-notes.md).
 
 ## Build from source
 
